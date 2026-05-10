@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>เช็คหลักการ — Silent Guitar Body Simulator</title>
+<style>
+  :root{
+    --bg:#faf6ef;
+    --paper:#ffffff;
+    --ink:#2d241b;
+    --ink2:#5c4d3f;
+    --muted:#8a7d6e;
+    --line:#ece3d3;
+    --wood:#b45309;
+    --wood-soft:#fef3c7;
+    --teal:#0f766e;
+    --teal-soft:#d1faf2;
+    --accent:#dc2626;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","TH Sarabun New",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.65;
+    padding:48px 24px;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(180,83,9,.04) 0, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(15,118,110,.04) 0, transparent 40%);
+  }
+  .wrap{max-width:880px;margin:0 auto}
+
+  /* Header */
+  .header{text-align:center;margin-bottom:48px}
+  .badge{display:inline-block;background:var(--wood-soft);color:var(--wood);font-size:11px;font-weight:700;padding:6px 14px;border-radius:999px;letter-spacing:1.5px;margin-bottom:16px}
+  h1{font-size:34px;font-weight:800;color:var(--ink);letter-spacing:-.5px;margin-bottom:10px}
+  .subtitle{color:var(--muted);font-size:16px;max-width:560px;margin:0 auto}
+
+  /* Goal hero */
+  .hero{
+    background:linear-gradient(135deg,#fef9e7 0%,#fef3c7 100%);
+    border-radius:20px;
+    padding:28px 32px;
+    margin-bottom:40px;
+    border:1px solid #fde68a;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";position:absolute;top:-30px;right:-30px;width:140px;height:140px;
+    background:radial-gradient(circle,rgba(180,83,9,.08) 0,transparent 70%);
+  }
+  .hero-label{font-size:12px;font-weight:700;color:var(--wood);letter-spacing:1.5px;margin-bottom:8px}
+  .hero-text{font-size:16px;color:var(--ink2);line-height:1.7;position:relative}
+  .hero-text strong{color:var(--ink);font-weight:700}
+
+  /* Section */
+  section{margin-bottom:40px}
+  .section-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .section-num{
+    flex:0 0 auto;width:36px;height:36px;border-radius:50%;
+    background:var(--teal);color:white;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:15px;
+  }
+  .section-title{font-size:20px;font-weight:700;color:var(--ink)}
+  .section-desc{color:var(--muted);font-size:14px;margin-top:2px}
+
+  /* Card */
+  .card{
+    background:var(--paper);border-radius:16px;padding:28px;
+    border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(45,36,27,.04),0 4px 12px rgba(45,36,27,.03);
+  }
+  .card p{color:var(--ink2);font-size:15px}
+  .card p+p{margin-top:10px}
+  .card .tip{color:var(--muted);font-size:13px;margin-top:12px;font-style:italic}
+
+  /* Flow diagram */
+  .flow-card{padding:32px 20px}
+  svg{display:block;width:100%;max-width:840px;height:auto;margin:0 auto}
+
+  /* Body presets */
+  .bodies{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .body-card{
+    background:linear-gradient(180deg,#ffffff 0%,#fdfaf3 100%);
+    border:1px solid var(--line);border-radius:14px;padding:18px 14px;text-align:center;
+    transition:transform .15s;
+  }
+  .body-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(45,36,27,.06)}
+  .body-icon{font-size:28px;margin-bottom:8px;display:block}
+  .body-name{font-weight:700;font-size:15px;color:var(--ink);margin-bottom:4px}
+  .body-desc{font-size:12px;color:var(--muted);line-height:1.4}
+
+  /* Technique list */
+  .tech-list{list-style:none}
+  .tech-list li{
+    display:flex;gap:14px;padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .tech-list li:last-child{border-bottom:none}
+  .tech-icon{
+    flex:0 0 auto;width:36px;height:36px;border-radius:10px;
+    background:var(--teal-soft);color:var(--teal);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+  }
+  .tech-text strong{color:var(--ink);display:block;font-size:15px;margin-bottom:2px}
+  .tech-text span{color:var(--muted);font-size:13px}
+
+  /* Questions */
+  .questions{display:flex;flex-direction:column;gap:14px}
+  .q-card{
+    background:linear-gradient(135deg,#fff5f5 0%,#fef2f2 100%);
+    border:1px solid #fecaca;border-radius:14px;padding:18px 22px;
+    display:flex;gap:16px;align-items:flex-start;
+  }
+  .q-tag{
+    flex:0 0 auto;background:var(--accent);color:white;
+    width:38px;height:38px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:14px;
+  }
+  .q-text{font-size:15px;color:var(--ink2);line-height:1.6}
+  .q-text strong{color:var(--ink)}
+
+  /* Skip note */
+  .skip{
+    background:#f5f3ef;border-radius:14px;padding:20px 24px;
+    border-left:4px solid var(--muted);
+  }
+  .skip-title{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.8px}
+  .skip-list{list-style:none;color:var(--muted);font-size:14px}
+  .skip-list li{padding:4px 0;padding-left:20px;position:relative}
+  .skip-list li::before{content:"—";position:absolute;left:0;color:var(--muted)}
+
+  /* Footer */
+  footer{
+    text-align:center;margin-top:48px;padding-top:28px;
+    border-top:1px solid var(--line);color:var(--muted);font-size:13px;
+  }
+  footer code{background:var(--paper);padding:2px 8px;border-radius:4px;font-size:12px;color:var(--ink2);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <span class="badge">FOR REVIEW</span>
+    <h1>🎸 Silent Guitar Body Simulator</h1>
+    <p class="subtitle">เช็คหลักการคร่าวๆ ก่อนเริ่มทำเวอร์ชัน NXP</p>
+  </header>
+
+  <div class="hero">
+    <div class="hero-label">เป้าหมายของเอกสารนี้</div>
+    <div class="hero-text">
+      ทีมเรากำลังจะ port โปรเจคจากชุด kit <strong>Analog Devices (SigmaStudio)</strong> ไปทำบนชุด kit <strong>NXP</strong> ให้ได้เสียงใกล้เคียงกัน — อยากให้คุณช่วยดูว่า "เทคนิคที่เราเข้าใจ" ตรงกับ "เทคนิคที่คุณตั้งใจไว้" ไหม จะได้คุยปรับก่อนเริ่มเขียนจริง
+    </div>
+  </div>
+
+  <section>
+    <div class="section-head">
+      <div class="section-num">1</div>
+      <div>
+        <div class="section-title">สิ่งที่เราเข้าใจว่าโปรเจคนี้ทำ</div>
+        <div class="section-desc">เดาจากชื่อ preset ในโปรเจค</div>
+      </div>
+    </div>
+    <div class="card">
+      <p><strong>จำลองเสียงบอดี้กีตาร์โปร่งให้กับกีตาร์ silent</strong> — รับเสียงจาก pickup ของกีตาร์ที่ไม่มีบอดี้กลวง แล้วใส่เสียงสะท้อนภายในบอดี้ทรงต่างๆ เพื่อให้ฟังเหมือนเล่นกีตาร์โปร่งจริง</p>
+      <p class="tip">ที่เดาแบบนี้เพราะ preset ทั้ง 5 ตัวในโปรเจค (Parlor, Auditorium, Concert, Dreadnought, Jumbo) เป็นชื่อทรงบอดี้กีตาร์โปร่งทั้งหมด</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="section-num">2</div>
+      <div>
+        <div class="section-title">Flow คร่าวๆ ที่เห็นในโปรเจค</div>
+        <div class="section-desc">ไล่จากซ้ายไปขวา</div>
+      </div>
+    </div>
+    <div class="card flow-card">
+      <svg viewBox="0 0 840 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+          </marker>
+          <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#d1faf2"/>
+            <stop offset="100%" stop-color="#a7f3d0"/>
+          </linearGradient>
+          <linearGradient id="ioGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fef3c7"/>
+            <stop offset="100%" stop-color="#fde68a"/>
+          </linearGradient>
+          <style>
+            .stage{fill:#fff;stroke:#d6cdb8;stroke-width:2;rx:14;ry:14}
+            .stagetxt{fill:#2d241b;font:600 14px sans-serif;text-anchor:middle}
+            .stagesub{fill:#8a7d6e;font:11px sans-serif;text-anchor:middle}
+            .io{fill:url(#ioGrad);stroke:#d97706;stroke-width:2;rx:14;ry:14}
+            .body{fill:url(#bodyGrad);stroke:#0f766e;stroke-width:2.5;rx:16;ry:16}
+            .arrow{stroke:#b45309;stroke-width:2.5;fill:none}
+            .ctrl-box{fill:#fef3c7;stroke:#fbbf24;stroke-width:1.5;stroke-dasharray:4 3;rx:12;ry:12}
+          </style>
+        </defs>
+
+        <!-- Pickup -->
+        <rect class="io" x="10" y="100" width="120" height="64"/>
+        <text class="stagetxt" x="70" y="128" style="font-size:18px">🎸</text>
+        <text class="stagetxt" x="70" y="148">Pickup</text>
+
+        <!-- EQ -->
+        <rect class="stage" x="160" y="100" width="120" height="64"/>
+        <text class="stagetxt" x="220" y="128">EQ</text>
+        <text class="stagesub" x="220" y="146">ปรับโทน</text>
+
+        <!-- Soft saturation -->
+        <rect class="stage" x="310" y="100" width="120" height="64"/>
+        <text class="stagetxt" x="370" y="128">เสียงอุ่น</text>
+        <text class="stagesub" x="370" y="146">soft saturation</text>
+
+        <!-- Body sim (hero) -->
+        <rect class="body" x="460" y="70" width="220" height="124"/>
+        <text class="stagetxt" x="570" y="100" style="font-size:16px">🪵 จำลองบอดี้กีตาร์</text>
+        <text class="stagesub" x="570" y="120">หัวใจของระบบ</text>
+        <line x1="490" y1="135" x2="650" y2="135" stroke="#0f766e" stroke-width="1" stroke-dasharray="3 3" opacity=".4"/>
+        <text class="stagesub" x="570" y="155" style="font-size:11px">เลือกทรง 5 แบบ</text>
+        <text class="stagesub" x="570" y="172" style="font-size:11px">Parlor · Concert · Auditorium</text>
+        <text class="stagesub" x="570" y="186" style="font-size:11px">Dreadnought · Jumbo</text>
+
+        <!-- Mix -->
+        <rect class="stage" x="710" y="100" width="80" height="64"/>
+        <text class="stagetxt" x="750" y="128">ผสม</text>
+        <text class="stagesub" x="750" y="146">dry+wet</text>
+
+        <!-- Out -->
+        <rect class="io" x="800" y="100" width="36" height="64"/>
+        <text class="stagetxt" x="818" y="140" style="font-size:18px">🔊</text>
+
+        <!-- Arrows -->
+        <path class="arrow" d="M130 132 L160 132" marker-end="url(#ar)"/>
+        <path class="arrow" d="M280 132 L310 132" marker-end="url(#ar)"/>
+        <path class="arrow" d="M430 132 L460 132" marker-end="url(#ar)"/>
+        <path class="arrow" d="M680 132 L710 132" marker-end="url(#ar)"/>
+        <path class="arrow" d="M790 132 L800 132" marker-end="url(#ar)"/>
+
+        <!-- Footswitch / control -->
+        <rect class="ctrl-box" x="280" y="216" width="320" height="34"/>
+        <text class="stagetxt" x="440" y="237" style="font-size:12px;fill:#92400e">🦶 Footswitch + Knob — เลือกทรงบอดี้, ปรับ wet/dry, volume</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="section-num">3</div>
+      <div>
+        <div class="section-title">Block ละเอียดที่เห็นในโปรเจค Sigma</div>
+        <div class="section-desc">เทียบกับที่คุณสร้างไว้ ว่าเราอ่าน flow ถูกไหม</div>
+      </div>
+    </div>
+    <div class="card flow-card" style="overflow-x:auto">
+      <svg viewBox="0 0 1020 660" xmlns="http://www.w3.org/2000/svg" style="min-width:980px">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+          </marker>
+          <marker id="ar2-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+          </marker>
+          <linearGradient id="presetGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fdfaf3"/>
+            <stop offset="100%" stop-color="#fef3c7"/>
+          </linearGradient>
+          <style>
+            .blk{fill:#fff;stroke:#0f766e;stroke-width:1.5;rx:6;ry:6}
+            .blkname{fill:#2d241b;font:600 11px sans-serif;text-anchor:middle}
+            .blkcode{fill:#5c4d3f;font:9px Consolas,monospace;text-anchor:middle}
+            .preset-box{fill:url(#presetGrad);stroke:#d97706;stroke-width:1.5;stroke-dasharray:5 3;rx:10;ry:10}
+            .preset-label{fill:#92400e;font:700 12px sans-serif}
+            .preset-bar{fill:#fff;stroke:#0f766e;stroke-width:1.5;rx:6;ry:6}
+            .io2{fill:#fef3c7;stroke:#d97706;stroke-width:2;rx:10;ry:10}
+            .iotxt{fill:#2d241b;font:700 12px sans-serif;text-anchor:middle}
+            .wire{stroke:#b45309;stroke-width:1.8;fill:none}
+            .dry-wire{stroke:#b45309;stroke-width:1.8;stroke-dasharray:5 3;fill:none}
+            .fb-wire{stroke:#dc2626;stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+            .ctrl-wire{stroke:#7a7065;stroke-width:1.3;stroke-dasharray:3 3;fill:none}
+            .stage-label{fill:#5c4d3f;font:600 10px sans-serif;text-anchor:middle;text-transform:uppercase;letter-spacing:.5px}
+            .ctrl-blk{fill:#fff5f5;stroke:#dc2626;stroke-width:1.5;rx:6;ry:6}
+            .junction{fill:#b45309}
+            .legend-txt{fill:#5c4d3f;font:10px sans-serif}
+          </style>
+        </defs>
+
+        <!-- ============ ROW 1 (top): CONTROL PLANE ============ -->
+        <rect class="ctrl-blk" x="10" y="10" width="120" height="36"/>
+        <text class="blkname" x="70" y="28">🦶 Footswitch</text>
+        <text class="blkcode" x="70" y="40">GPI / GPIAlg</text>
+
+        <rect class="ctrl-blk" x="150" y="10" width="120" height="36"/>
+        <text class="blkname" x="210" y="28">Toggle Counter</text>
+        <text class="blkcode" x="210" y="40">ToggleCountAlg</text>
+
+        <rect class="ctrl-blk" x="290" y="10" width="120" height="36"/>
+        <text class="blkname" x="350" y="28">Preset Index</text>
+        <text class="blkcode" x="350" y="40">CtrlNumber 0..4</text>
+
+        <path class="ctrl-wire" d="M130 28 L150 28" marker-end="url(#ar2-fb)"/>
+        <path class="ctrl-wire" d="M270 28 L290 28" marker-end="url(#ar2-fb)"/>
+        <!-- control wire from index → mux top (clean route at y=60, then up to mux right side) -->
+        <path class="ctrl-wire" d="M410 28 L960 28 L960 130" marker-end="url(#ar2-fb)"/>
+        <text class="legend-txt" x="700" y="22">เลือก preset (control)</text>
+
+        <!-- ============ STAGE LABELS (above Parlor) ============ -->
+        <text class="stage-label" x="265" y="84">EQ</text>
+        <text class="stage-label" x="355" y="84">Tone shaping</text>
+        <text class="stage-label" x="445" y="84">Saturation</text>
+        <text class="stage-label" x="535" y="84">Pre-delay</text>
+        <text class="stage-label" x="655" y="84">Diffusion (allpass × 2)</text>
+        <text class="stage-label" x="800" y="84">Damping + Feedback</text>
+
+        <!-- ============ ROW 2: Parlor (DETAILED) — y center 130 ============ -->
+        <rect class="preset-box" x="220" y="92" width="660" height="80"/>
+        <text class="preset-label" x="232" y="108">🎵 Parlor</text>
+        <rect class="blk" x="225" y="115" width="80" height="44"/><text class="blkname" x="265" y="134">PEQ</text><text class="blkcode" x="265" y="148">PEQ1Chan</text>
+        <rect class="blk" x="315" y="115" width="80" height="44"/><text class="blkname" x="355" y="134">Tone LP</text><text class="blkcode" x="355" y="148">EQ1940Single</text>
+        <rect class="blk" x="405" y="115" width="80" height="44"/><text class="blkname" x="445" y="134">Soft Clip</text><text class="blkcode" x="445" y="148">SoftClipAlg1</text>
+        <rect class="blk" x="495" y="115" width="80" height="44"/><text class="blkname" x="535" y="134">Pre-delay</text><text class="blkcode" x="535" y="148">MultipleCtrlDelay</text>
+        <rect class="blk" x="585" y="115" width="60" height="44"/><text class="blkname" x="615" y="134">AllPass1</text><text class="blkcode" x="615" y="148">AllPass1</text>
+        <rect class="blk" x="655" y="115" width="60" height="44"/><text class="blkname" x="685" y="134">AllPass2</text><text class="blkcode" x="685" y="148">AllPass2</text>
+        <rect class="blk" x="755" y="115" width="100" height="44"/><text class="blkname" x="805" y="134">Damping + FB</text><text class="blkcode" x="805" y="148">+Feedback1</text>
+        <!-- chain arrows -->
+        <path class="wire" d="M305 137 L315 137" marker-end="url(#ar2)"/>
+        <path class="wire" d="M395 137 L405 137" marker-end="url(#ar2)"/>
+        <path class="wire" d="M485 137 L495 137" marker-end="url(#ar2)"/>
+        <path class="wire" d="M575 137 L585 137" marker-end="url(#ar2)"/>
+        <path class="wire" d="M645 137 L655 137" marker-end="url(#ar2)"/>
+        <path class="wire" d="M715 137 L755 137" marker-end="url(#ar2)"/>
+        <!-- feedback loop (curve below blocks, inside the preset box) -->
+        <path class="fb-wire" d="M805 159 C 805 168, 535 168, 535 159"/>
+        <text class="legend-txt" x="670" y="171" style="font-size:9px;fill:#dc2626">feedback</text>
+
+        <!-- ============ ROW 3: Concert (simplified bar) — y 195 ============ -->
+        <rect class="preset-box" x="220" y="186" width="660" height="40"/>
+        <text class="preset-label" x="232" y="208">🎶 Concert</text>
+        <rect class="preset-bar" x="320" y="194" width="540" height="24"/>
+        <text class="blkname" x="590" y="210">PEQ → Tone LP → Soft Clip → Pre-delay → AllPass1 → AllPass2 → Damping + FB2</text>
+
+        <!-- ============ ROW 4: Auditorium — y 250 ============ -->
+        <rect class="preset-box" x="220" y="241" width="660" height="40"/>
+        <text class="preset-label" x="232" y="263">🎼 Auditorium</text>
+        <rect class="preset-bar" x="320" y="249" width="540" height="24"/>
+        <text class="blkname" x="590" y="265">PEQ → Tone LP → Soft Clip → Pre-delay → AllPass1 → AllPass2 → Damping + FB3</text>
+
+        <!-- ============ ROW 5: Dreadnought — y 305 ============ -->
+        <rect class="preset-box" x="220" y="296" width="660" height="40"/>
+        <text class="preset-label" x="232" y="318">🪕 Dreadnought</text>
+        <rect class="preset-bar" x="320" y="304" width="540" height="24"/>
+        <text class="blkname" x="590" y="320">PEQ → Tone LP → Soft Clip → Pre-delay → AllPass1 → AllPass2 → Damping + FB4</text>
+
+        <!-- ============ ROW 6: Jumbo — y 360 ============ -->
+        <rect class="preset-box" x="220" y="351" width="660" height="40"/>
+        <text class="preset-label" x="232" y="373">🎻 Jumbo</text>
+        <rect class="preset-bar" x="320" y="359" width="540" height="24"/>
+        <text class="blkname" x="590" y="375">PEQ → Tone LP → Soft Clip → Pre-delay → AllPass1 → AllPass2 → Damping + FB5</text>
+
+        <!-- ============ INPUT (left side, mid-height) ============ -->
+        <rect class="io2" x="10" y="225" width="80" height="48"/>
+        <text class="iotxt" x="50" y="246">🎸 Pickup</text>
+        <text class="blkcode" x="50" y="262">ADC In1</text>
+
+        <rect class="blk" x="105" y="225" width="90" height="48"/>
+        <text class="blkname" x="150" y="246">Input Gain</text>
+        <text class="blkcode" x="150" y="262">Gain1940AlgNS</text>
+
+        <path class="wire" d="M90 249 L105 249" marker-end="url(#ar2)"/>
+
+        <!-- ============ FANOUT to 5 presets (vertical at x=210) ============ -->
+        <!-- Junction dot at (210, 249) -->
+        <path class="wire" d="M195 249 L210 249"/>
+        <line x1="210" y1="137" x2="210" y2="375" stroke="#b45309" stroke-width="1.8"/>
+        <circle class="junction" cx="210" cy="249" r="3"/>
+        <!-- horizontal stubs into each preset -->
+        <path class="wire" d="M210 137 L220 137" marker-end="url(#ar2)"/>
+        <path class="wire" d="M210 206 L220 206" marker-end="url(#ar2)"/>
+        <path class="wire" d="M210 261 L220 261" marker-end="url(#ar2)"/>
+        <path class="wire" d="M210 316 L220 316" marker-end="url(#ar2)"/>
+        <path class="wire" d="M210 371 L220 371" marker-end="url(#ar2)"/>
+
+        <!-- ============ MUX (right side, spans presets) ============ -->
+        <rect class="blk" x="920" y="125" width="80" height="270" style="fill:#fff5f5;stroke:#dc2626;stroke-width:2"/>
+        <text class="blkname" x="960" y="148" style="font-size:13px">SW Slew</text>
+        <text class="blkname" x="960" y="164" style="font-size:13px">Mux 1</text>
+        <text class="blkcode" x="960" y="182">เลือก 1 ใน 5</text>
+        <text class="blkcode" x="960" y="200">IndexMuxSlew</text>
+        <text class="blkcode" x="960" y="215">monomux1940ns</text>
+        <text class="blkcode" x="960" y="240" style="fill:#dc2626;font-weight:700">slew rate=12</text>
+        <text class="blkcode" x="960" y="256">(crossfade)</text>
+        <text class="blkcode" x="960" y="280">↓</text>
+        <text class="blkcode" x="960" y="295">เสียงไป mix</text>
+
+        <!-- 5 input wires from preset right edges to mux left edge (different y) -->
+        <path class="wire" d="M880 137 L920 137" marker-end="url(#ar2)"/>
+        <path class="wire" d="M880 206 L920 206" marker-end="url(#ar2)"/>
+        <path class="wire" d="M880 261 L920 261" marker-end="url(#ar2)"/>
+        <path class="wire" d="M880 316 L920 316" marker-end="url(#ar2)"/>
+        <path class="wire" d="M880 371 L920 371" marker-end="url(#ar2)"/>
+
+        <!-- ============ DRY TAP (from input gain, route along bottom) ============ -->
+        <!-- Tap from input gain output (195, 249) — already drew junction at (210, 249) -->
+        <!-- Run dry along y=430 (clear of preset rows ending at 391) -->
+        <line x1="150" y1="273" x2="150" y2="430" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5 3"/>
+        <circle class="junction" cx="150" cy="273" r="3"/>
+        <path class="dry-wire" d="M150 430 L530 430 L530 478" marker-end="url(#ar2)"/>
+        <text class="legend-txt" x="320" y="425">dry path (bypass body sim)</text>
+
+        <!-- ============ MUX OUTPUT WIRE (route along y=460 — clear of dry wire at y=430) ============ -->
+        <path class="wire" d="M960 395 L960 460 L560 460 L560 478" marker-end="url(#ar2)"/>
+        <text class="legend-txt" x="700" y="455">wet (selected preset)</text>
+
+        <!-- ============ OUTPUT STAGE (y=478-528) ============ -->
+        <rect class="blk" x="470" y="478" width="120" height="50"/>
+        <text class="blkname" x="530" y="497">Wet/Dry Mix</text>
+        <text class="blkcode" x="530" y="514">NxNMixer1940Alg</text>
+
+        <rect class="blk" x="610" y="478" width="100" height="50"/>
+        <text class="blkname" x="660" y="497">Volume</text>
+        <text class="blkcode" x="660" y="514">SingleSliderMed</text>
+
+        <rect class="io2" x="730" y="478" width="110" height="50"/>
+        <text class="iotxt" x="785" y="497">🔊 DAC L/R</text>
+        <text class="blkcode" x="785" y="514">OutputCell</text>
+
+        <path class="wire" d="M590 503 L610 503" marker-end="url(#ar2)"/>
+        <path class="wire" d="M710 503 L730 503" marker-end="url(#ar2)"/>
+
+        <!-- ============ LEGEND (bottom) ============ -->
+        <line x1="10" y1="565" x2="1010" y2="565" stroke="#ece3d3" stroke-width="1"/>
+        <g transform="translate(10, 580)">
+          <line x1="0" y1="8" x2="30" y2="8" stroke="#b45309" stroke-width="1.8"/>
+          <text class="legend-txt" x="38" y="12">เส้นเสียง (audio)</text>
+          <line x1="170" y1="8" x2="200" y2="8" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5 3"/>
+          <text class="legend-txt" x="208" y="12">dry bypass</text>
+          <line x1="300" y1="8" x2="330" y2="8" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text class="legend-txt" x="338" y="12">feedback loop</text>
+          <line x1="450" y1="8" x2="480" y2="8" stroke="#7a7065" stroke-width="1.3" stroke-dasharray="3 3"/>
+          <text class="legend-txt" x="488" y="12">control plane (ไม่ใช่เสียง)</text>
+          <rect x="640" y="2" width="14" height="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+          <text class="legend-txt" x="660" y="12">audio block</text>
+          <rect x="745" y="2" width="14" height="12" fill="#fff5f5" stroke="#dc2626" stroke-width="1.5"/>
+          <text class="legend-txt" x="765" y="12">control block / mux</text>
+          <rect x="880" y="2" width="14" height="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text class="legend-txt" x="900" y="12">I/O</text>
+        </g>
+      </svg>
+    </div>
+    <p class="tip" style="margin-top:14px">
+      <strong>วิธีอ่าน:</strong> สัญญาณจาก pickup เข้าทาง <span style="color:#d97706;font-weight:600">ซ้ายบน</span> → กระจายเข้า 5 chain ขนาน (1 chain ต่อ 1 ทรงบอดี้) → <span style="color:#dc2626;font-weight:600">SW Slew Mux</span> เลือก output แค่ 1 ทรงตามที่ footswitch กด → ผสมกับ dry → ออก DAC<br>
+      เส้น <span style="color:#dc2626;font-weight:600">แดงประ</span> = feedback loop (ทำให้เสียงสะท้อนค้าง), เส้น <span style="color:#5c4d3f;font-weight:600">เทาประ</span> = control (ไม่ใช่เสียง)
+    </p>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="section-num">4</div>
+      <div>
+        <div class="section-title">Preset 5 ทรงบอดี้</div>
+        <div class="section-desc">ที่พบในโปรเจค</div>
+      </div>
+    </div>
+    <div class="bodies">
+      <div class="body-card">
+        <span class="body-icon">🎵</span>
+        <div class="body-name">Parlor</div>
+        <div class="body-desc">เล็ก<br>เสียงโฟกัส mid</div>
+      </div>
+      <div class="body-card">
+        <span class="body-icon">🎶</span>
+        <div class="body-name">Concert</div>
+        <div class="body-desc">กลาง-เล็ก<br>สดใส</div>
+      </div>
+      <div class="body-card">
+        <span class="body-icon">🎼</span>
+        <div class="body-name">Auditorium</div>
+        <div class="body-desc">กลาง<br>balanced</div>
+      </div>
+      <div class="body-card">
+        <span class="body-icon">🪕</span>
+        <div class="body-name">Dreadnought</div>
+        <div class="body-desc">ใหญ่<br>low หนา</div>
+      </div>
+      <div class="body-card">
+        <span class="body-icon">🎻</span>
+        <div class="body-name">Jumbo</div>
+        <div class="body-desc">ใหญ่สุด<br>เสียงกว้าง</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="section-num">5</div>
+      <div>
+        <div class="section-title">เทคนิคที่เราคิดว่าใช้</div>
+        <div class="section-desc">เพื่อให้ได้เสียงเหมือนบอดี้จริง</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="tech-list">
+        <li>
+          <div class="tech-icon">🎛</div>
+          <div class="tech-text">
+            <strong>EQ หลายแบนด์</strong>
+            <span>ปรับ tone ให้เหมาะกับแต่ละทรงบอดี้ก่อนเข้า body sim</span>
+          </div>
+        </li>
+        <li>
+          <div class="tech-icon">🔥</div>
+          <div class="tech-text">
+            <strong>Soft saturation เบาๆ</strong>
+            <span>เพิ่มความอุ่น/หนา เลียนเสียงไม้สะท้อน</span>
+          </div>
+        </li>
+        <li>
+          <div class="tech-icon">🪵</div>
+          <div class="tech-text">
+            <strong>Body resonance</strong>
+            <span>ใช้ delay สั้นๆ + filter หลายชั้น (เลียน reverb ภายในบอดี้) ไม่ใช่ reverb ห้องใหญ่</span>
+          </div>
+        </li>
+        <li>
+          <div class="tech-icon">🎚</div>
+          <div class="tech-text">
+            <strong>Wet / Dry mix</strong>
+            <span>ผสมเสียง pickup ตรง (dry) กับเสียง body (wet) ในสัดส่วนปรับได้</span>
+          </div>
+        </li>
+        <li>
+          <div class="tech-icon">🦶</div>
+          <div class="tech-text">
+            <strong>Footswitch สลับ preset</strong>
+            <span>เปลี่ยนทรงบอดี้แบบ smooth ไม่มีเสียง pop</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="section-num">6</div>
+      <div>
+        <div class="section-title">ขอคุณช่วยดู 3 ข้อนี้</div>
+        <div class="section-desc">ไม่ต้องตอบตอนนี้ — เก็บไว้คุยกันรอบหน้า</div>
+      </div>
+    </div>
+    <div class="questions">
+      <div class="q-card">
+        <div class="q-tag">Q1</div>
+        <div class="q-text"><strong>ลำดับ flow</strong> ในข้อ 2 ถูกไหม? <br>(Pickup → EQ → Soft clip → Body sim → Mix → Out) หรือควรสลับลำดับตรงไหน?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-tag">Q2</div>
+        <div class="q-text"><strong>หัวใจของเสียง</strong> มาจาก "body resonance" จริงไหม? <br>หรือมีอะไรอื่นที่สำคัญกว่า เช่น IR (impulse response), convolution, mic position simulation?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-tag">Q3</div>
+        <div class="q-text"><strong>5 ทรงบอดี้</strong> ที่เห็นครบไหม? <br>และใช้แค่ปรับ EQ + delay length ก็พอ หรือแต่ละทรงต้องมี algorithm ต่างกันเลย?</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="skip">
+      <div class="skip-title">สิ่งที่ยังไม่ต้องเช็คตอนนี้</div>
+      <ul class="skip-list">
+        <li>ค่า parameter ตัวเลข (gain dB, ความยาว delay, ความถี่ EQ) — รอทีมส่ง export มา</li>
+        <li>เสียงเทียบกัน A/B — ทำตอนเรา prototype NXP เสร็จแล้วค่อยเทสด้วยกัน</li>
+        <li>รายละเอียดวงจร / code — ไม่เกี่ยวกับขั้นนี้</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    สรุปจาก <code>144X_SilenceGuitar.dspproj</code> โดยที่ยังไม่ได้รัน — อาจมีจุดเข้าใจผิด ขอบคุณที่ช่วยตรวจ 🙏
+  </footer>
+
+</div>
+</body>
+</html>
