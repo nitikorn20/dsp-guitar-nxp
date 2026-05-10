@@ -1,0 +1,38 @@
+# MCUXpresso / Eclipse build outputs
+Debug/
+Release/
+*.o
+*.d
+*.elf
+*.axf
+*.bin
+*.hex
+*.map
+*.lst
+
+# IDE noise
+.metadata/
+.settings/
+*.launch
+.cproject.bak
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Cadence Xtensa (HiFi 4) build
+build/
+xt-*.log
+
+# Python / tooling
+__pycache__/
+*.pyc
+.venv/
+
+# Local secrets — never commit tokens
+.env
+*.pat
